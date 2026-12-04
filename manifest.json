@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "hotcorners",
+  "name": "Omarchy-HotCorners",
+  "version": "1.0.0",
+  "author": "zmata535-dev",
+  "description": "Run configured actions when the pointer reaches a screen corner.",
+  "kinds": ["service"],
+  "entryPoints": { "service": "HotCorners.qml" }
+}
