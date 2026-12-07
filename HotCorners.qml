@@ -29,15 +29,34 @@ Item {
     }
   }
 
-  function syncRuntime() {
+  function syncBarGrayState() {
     Quickshell.execDetached([
-      "omarchy-shell", "cmenu", "setScreenDimmed", screenDimmed ? "true" : "false"
+      "omarchy-shell", "-q", "cmenu", "setBarGrayActive", barGrayActive ? "true" : "false"
     ])
     Quickshell.execDetached([
-      "omarchy-shell", "cmenu", "setBarGrayActive", barGrayActive ? "true" : "false"
+      "omarchy-shell", "-q", "omarchy-col-switcher", "setBarGrayActive", barGrayActive ? "true" : "false"
+    ])
+    Quickshell.execDetached([
+      "omarchy-shell", "-q", "columncontrol", "setBarGrayActive", barGrayActive ? "true" : "false"
+    ])
+    Quickshell.execDetached([
+      "omarchy-shell", "-q", "omarchy-qmenu", "setBarGrayActive", barGrayActive ? "true" : "false"
     ])
     if (!runtimeLoader.item) return
     runtimeLoader.item.barGrayActive = barGrayActive
+  }
+
+  function syncScreenDimState() {
+    Quickshell.execDetached([
+      "omarchy-shell", "-q", "cmenu", "setScreenDimmed", screenDimmed ? "true" : "false"
+    ])
+    Quickshell.execDetached([
+      "omarchy-shell", "-q", "columncontrol", "setScreenDimmed", screenDimmed ? "true" : "false"
+    ])
+    Quickshell.execDetached([
+      "omarchy-shell", "-q", "omarchy-qmenu", "setScreenDimmed", screenDimmed ? "true" : "false"
+    ])
+    if (runtimeLoader.item) runtimeLoader.item.barGrayActive = barGrayActive
   }
 
   function requestDimItStatus() {
@@ -48,13 +67,13 @@ Item {
 
   onBarGrayActiveChanged: {
     if (barGrayActive && dimItStatusProcess.running) dimItStatusProcess.running = false
-    syncRuntime()
+    syncBarGrayState()
   }
-  onScreenDimmedChanged: syncRuntime()
+  onScreenDimmedChanged: syncScreenDimState()
 
   Process {
     id: dimItStatusProcess
-    command: ["omarchy-shell", "dim-it.service", "status"]
+    command: ["omarchy-shell", "-q", "dim-it.service", "status"]
     stdout: StdioCollector {
       waitForEnd: true
       onStreamFinished: root.readDimItStatus(String(text || ""))
@@ -97,6 +116,9 @@ Item {
     anchors.fill: parent
     active: !root.screenDimmed && !root.barGrayActive
     source: Qt.resolvedUrl("HotCornersRuntime.qml")
-    onLoaded: root.syncRuntime()
+    onLoaded: {
+      root.syncBarGrayState()
+      root.syncScreenDimState()
+    }
   }
 }
